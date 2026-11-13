@@ -1,0 +1,352 @@
+@import "tailwindcss";
+
+@source "../../storage/framework/views/*.php";
+@source "../**/*.blade.php";
+
+@theme {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-heading: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+    
+    --color-primary-50: #eff6ff;
+    --color-primary-100: #dbeafe;
+    --color-primary-200: #bfdbfe;
+    --color-primary-300: #93c5fd;
+    --color-primary-400: #60a5fa;
+    --color-primary-500: #3b82f6;
+    --color-primary-600: #2563eb;
+    --color-primary-700: #1d4ed8;
+    --color-primary-800: #1e40af;
+    --color-primary-900: #1e3a8a;
+    
+    --color-purple-50: #f5f3ff;
+    --color-purple-100: #ede9fe;
+    --color-purple-200: #ddd6fe;
+    --color-purple-300: #c4b5fd;
+    --color-purple-400: #a78bfa;
+    --color-purple-500: #8b5cf6;
+    --color-purple-600: #7c3aed;
+    --color-purple-700: #6d28d9;
+    --color-purple-800: #5b21b6;
+    --color-purple-900: #4c1d95;
+    
+    --color-accent-50: #fffbeb;
+    --color-accent-100: #fef3c7;
+    --color-accent-200: #fde68a;
+    --color-accent-300: #fcd34d;
+    --color-accent-400: #fbbf24;
+    --color-accent-500: #f59e0b;
+    --color-accent-600: #d97706;
+    --color-accent-700: #b45309;
+    --color-accent-800: #92400e;
+    --color-accent-900: #78350f;
+    
+    --color-dark-50: #f9fafb;
+    --color-dark-100: #f3f4f6;
+    --color-dark-200: #e5e7eb;
+    --color-dark-300: #d1d5db;
+    --color-dark-400: #9ca3af;
+    --color-dark-500: #6b7280;
+    --color-dark-600: #4b5563;
+    --color-dark-700: #374151;
+    --color-dark-800: #1f2937;
+    --color-dark-900: #111827;
+    --color-dark-950: #0b0f19;
+    
+    --color-success: #10b981;
+    --color-warning: #f59e0b;
+    --color-danger: #ef4444;
+    --color-info: #3b82f6;
+}
+
+/* Smooth scrolling */
+html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #0b0f19;
+    color: #f9fafb;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+}
+
+/* Custom scrollbar styling (thin, dark solid) */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0b0f19;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #1f2937;
+    border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #374151;
+}
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #1f2937 #0b0f19;
+}
+
+/* Solid card styling */
+.solid-card {
+    background-color: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 1rem;
+}
+
+.solid-card-secondary {
+    background-color: #1f2937;
+    border: 1px solid #374151;
+    border-radius: 0.75rem;
+}
+
+/* Card hover */
+.card-hover {
+    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.card-hover:hover {
+    transform: translateY(-4px);
+    border-color: #3b82f6;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+}
+
+/* Page enter transition when opening any menu */
+@keyframes pageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.page-enter {
+    animation: pageEnter 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Scroll reveal animations */
+.scroll-animate {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+}
+
+.scroll-animate.in-view {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Delay helpers for staggering scroll animations */
+.delay-100 { transition-delay: 100ms; }
+.delay-200 { transition-delay: 200ms; }
+.delay-300 { transition-delay: 300ms; }
+.delay-400 { transition-delay: 400ms; }
+
+/* Menu transitions */
+.menu-link {
+    transition: all 0.2s ease-in-out;
+}
+
+.menu-link:hover {
+    transform: translateX(4px);
+}
+
+/* Button click and press animations on ALL buttons and links behaving as buttons */
+button, 
+.btn-primary, 
+.btn-secondary, 
+.btn-accent, 
+.btn-success, 
+.btn-danger, 
+[type="submit"], 
+[type="button"],
+a[class*="btn-"] {
+    transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    user-select: none;
+}
+
+button:active, 
+.btn-primary:active, 
+.btn-secondary:active, 
+.btn-accent:active, 
+.btn-success:active, 
+.btn-danger:active, 
+[type="submit"]:active, 
+[type="button"]:active,
+a[class*="btn-"]:active {
+    transform: scale(0.95) !important;
+}
+
+.btn-bounce {
+    animation: btnBounce 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes btnBounce {
+    0% { transform: scale(1); }
+    40% { transform: scale(0.93); }
+    80% { transform: scale(1.02); }
+    100% { transform: scale(1); }
+}
+
+/* Fallback for gradient text -> pure solid accent color */
+.gradient-text {
+    color: #3b82f6;
+    font-weight: 700;
+}
+
+/* Support both .in-view and .visible for scroll animations */
+.scroll-animate.visible,
+.scroll-animate.in-view {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+[data-scroll="fade-left"].visible,
+[data-scroll="fade-left"].in-view {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+[data-scroll="fade-right"].visible,
+[data-scroll="fade-right"].in-view {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+[data-scroll="zoom-in"].visible,
+[data-scroll="zoom-in"].in-view {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* Solid Buttons - No gradients, clean solid colors */
+.btn-primary {
+    background-color: #2563eb;
+    color: #ffffff;
+    font-weight: 600;
+    padding: 0.625rem 1.25rem;
+    border-radius: 0.625rem;
+    border: 1px solid #1d4ed8;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.btn-primary:hover {
+    background-color: #1d4ed8;
+    border-color: #1e40af;
+    transform: translateY(-1px);
+}
+
+.btn-primary:active {
+    background-color: #1e40af;
+    transform: translateY(0);
+}
+
+.btn-secondary {
+    background-color: #1f2937;
+    color: #f3f4f6;
+    border: 1px solid #374151;
+    font-weight: 500;
+    padding: 0.625rem 1.25rem;
+    border-radius: 0.625rem;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.btn-secondary:hover {
+    background-color: #374151;
+    border-color: #4b5563;
+    color: #ffffff;
+}
+
+.btn-accent {
+    background-color: #d97706;
+    color: #ffffff;
+    font-weight: 600;
+    padding: 0.625rem 1.25rem;
+    border-radius: 0.625rem;
+    border: 1px solid #b45309;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.btn-accent:hover {
+    background-color: #b45309;
+    transform: translateY(-1px);
+}
+
+.btn-success {
+    background-color: #059669;
+    color: #ffffff;
+    font-weight: 600;
+    padding: 0.625rem 1.25rem;
+    border-radius: 0.625rem;
+    border: 1px solid #047857;
+    transition: background-color 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.btn-success:hover {
+    background-color: #047857;
+}
+
+.btn-danger {
+    background-color: #dc2626;
+    color: #ffffff;
+    font-weight: 600;
+    padding: 0.625rem 1.25rem;
+    border-radius: 0.625rem;
+    border: 1px solid #b91c1c;
+    transition: background-color 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.btn-danger:hover {
+    background-color: #b91c1c;
+}
+
+/* Solid inputs */
+.input-dark {
+    background-color: #111827;
+    border: 1px solid #374151;
+    color: #f9fafb;
+    border-radius: 0.625rem;
+    padding: 0.625rem 0.875rem;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    outline: none;
+}
+
+.input-dark:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.3);
+}
+
+.input-dark::placeholder {
+    color: #6b7280;
+}
