@@ -1,184 +1,178 @@
-<nav class="sticky top-0 z-50 bg-dark-950 border-b border-dark-800 transition-all duration-200">
-    <!-- Checkbox toggle for CSS-only mobile menu -->
-    <input type="checkbox" id="navbar-menu-toggle" class="hidden peer">
+<header class="sticky top-0 z-50 pt-4 px-4 sm:px-6 lg:px-8 pointer-events-none">
+    <nav class="pointer-events-auto max-w-6xl mx-auto bg-[rgba(217,217,217,0.55)] backdrop-blur-md border border-white/60 rounded-[50px] shadow-[0_4px_20px_rgba(0,53,79,0.08)] transition-all duration-200">
+        <!-- Checkbox toggle for CSS-only mobile menu -->
+        <input type="checkbox" id="navbar-menu-toggle" class="hidden peer">
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between h-16 sm:h-20">
-            <!-- Brand Logo -->
-            <div class="flex items-center gap-8">
-                <a href="{{ Route::has('home') ? route('home') : url('/') }}" class="flex items-center gap-2.5 group">
-                    <div class="w-10 h-10 rounded-xl bg-primary-600 flex items-center justify-center shadow-lg shadow-primary-600/25 group-hover:bg-primary-500 group-hover:scale-105 transition-all duration-300">
-                        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                        </svg>
-                    </div>
-                    <span class="text-xl sm:text-2xl font-bold font-heading tracking-tight text-white">
-                        Learn<span class="text-primary-500">Hub</span>
+        <div class="px-5 sm:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-[74px]">
+                <!-- Brand Logo -->
+                <a href="{{ Route::has('home') ? route('home') : url('/') }}" class="flex items-center gap-2.5 group shrink-0">
+                    <img src="{{ asset('images/figma/navbar-logo.png') }}" alt="Jagoan IT Logo" class="h-10 w-10 sm:h-11 sm:w-11 object-contain group-hover:scale-105 transition-transform duration-200">
+                    <span class="text-xl sm:text-2xl font-bold font-heading tracking-tight text-[#00354F]">
+                        Jagoan<span class="text-[#007CB1]">IT</span>
                     </span>
                 </a>
 
                 <!-- Desktop Navigation Links -->
-                <div class="hidden md:flex items-center gap-1 lg:gap-2">
-                    <a href="{{ Route::has('home') ? route('home') : url('/') }}"
-                       class="px-3.5 py-2 rounded-lg text-sm font-medium transition-colors duration-200 {{ (request()->is('/') || request()->routeIs('home')) ? 'text-primary-400 bg-primary-950/40 font-semibold' : 'text-dark-300 hover:text-white hover:bg-dark-900/60' }}">
-                        Beranda
+                <div class="hidden md:flex items-center gap-6 lg:gap-8 font-sans font-semibold text-base lg:text-lg text-[#00354F]">
+                    <a href="{{ Route::has('home') ? route('home') : url('/') }}#fitur"
+                       class="hover:text-[#007CB1] transition-colors duration-200">
+                        Fitur
                     </a>
                     <a href="{{ Route::has('courses.index') ? route('courses.index') : url('/courses') }}"
-                       class="px-3.5 py-2 rounded-lg text-sm font-medium transition-colors duration-200 {{ (request()->is('courses*') || request()->routeIs('courses.*')) ? 'text-primary-400 bg-primary-950/40 font-semibold' : 'text-dark-300 hover:text-white hover:bg-dark-900/60' }}">
-                        Jelajahi Kursus
+                       class="hover:text-[#007CB1] transition-colors duration-200 {{ (request()->is('courses*') || request()->routeIs('courses.*')) ? 'text-[#007CB1] underline decoration-2 underline-offset-4' : '' }}">
+                        Kursus
+                    </a>
+                    <a href="{{ Route::has('home') ? route('home') : url('/') }}#faq"
+                       class="hover:text-[#007CB1] transition-colors duration-200">
+                        FAQ
+                    </a>
+                    <a href="{{ Route::has('home') ? route('home') : url('/') }}#tentang"
+                       class="hover:text-[#007CB1] transition-colors duration-200">
+                        Tentang
                     </a>
                 </div>
+
+                <!-- Desktop Auth / User Action -->
+                <div class="hidden md:flex items-center gap-3 shrink-0">
+                    @auth
+                        <details class="relative">
+                            <summary class="list-none cursor-pointer flex items-center gap-2.5 py-1.5 px-3 rounded-2xl bg-white/85 hover:bg-white border border-[#D6EAFF] shadow-xs transition-all select-none">
+                                <div class="w-8 h-8 rounded-xl {{ auth()->user()->isTeacher() ? 'bg-emerald-600' : (auth()->user()->isAdmin() ? 'bg-purple-600' : 'bg-[#00577E]') }} flex items-center justify-center text-white font-bold text-xs">
+                                    {{ strtoupper(substr(auth()->user()->name ?? 'U', 0, 1)) }}
+                                </div>
+                                <div class="text-left text-xs">
+                                    <div class="font-semibold text-[#00354F] truncate max-w-[110px]">{{ auth()->user()->name }}</div>
+                                    @if(auth()->user()->isStudent())
+                                        <div class="text-[#007CB1] font-bold">{{ auth()->user()->getTotalXp() }} XP • Lv. {{ auth()->user()->getLevel() }}</div>
+                                    @elseif(auth()->user()->isTeacher())
+                                        <div class="text-emerald-700 font-bold">Pengajar</div>
+                                    @else
+                                        <div class="text-purple-700 font-bold">Admin</div>
+                                    @endif
+                                </div>
+                                <svg class="w-4 h-4 text-[#00354F]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </summary>
+
+                            <div class="absolute right-0 mt-2 w-60 rounded-2xl bg-white border border-[#D6EAFF] shadow-xl py-2 z-50 text-[#001623]">
+                                <div class="px-4 py-2 border-b border-[#EBEBED]">
+                                    <p class="text-[11px] text-[#767880]">Masuk sebagai</p>
+                                    <p class="text-xs font-bold text-[#00354F] truncate">{{ auth()->user()->email }}</p>
+                                </div>
+
+                                @if(auth()->user()->isAdmin())
+                                    <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-[#00354F] hover:bg-[#D6EAFF]/50 transition-colors">
+                                        Dashboard Admin
+                                    </a>
+                                @elseif(auth()->user()->isTeacher())
+                                    <a href="{{ route('teacher.dashboard') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-[#00354F] hover:bg-[#D6EAFF]/50 transition-colors">
+                                        Dashboard Pengajar
+                                    </a>
+                                    <a href="{{ route('teacher.courses.index') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-[#00354F] hover:bg-[#D6EAFF]/50 transition-colors">
+                                        Kelola Kursus
+                                    </a>
+                                    <a href="{{ route('teacher.scores.index') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-[#00354F] hover:bg-[#D6EAFF]/50 transition-colors">
+                                        Nilai Kuis Siswa
+                                    </a>
+                                @else
+                                    <a href="{{ route('student.dashboard') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-[#00354F] hover:bg-[#D6EAFF]/50 transition-colors">
+                                        Dashboard Siswa
+                                    </a>
+                                    <a href="{{ route('student.courses') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-[#00354F] hover:bg-[#D6EAFF]/50 transition-colors">
+                                        Kursus Saya
+                                    </a>
+                                    <a href="{{ route('student.profile') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-[#00354F] hover:bg-[#D6EAFF]/50 transition-colors">
+                                        Profil Saya
+                                    </a>
+                                @endif
+
+                                @if(\Illuminate\Support\Facades\Auth::guard('admin')->check() && !auth()->user()->isAdmin())
+                                    <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2 px-4 py-1.5 text-xs text-purple-700 font-semibold hover:bg-purple-50 transition-colors">
+                                        • Sesi Admin Aktif →
+                                    </a>
+                                @endif
+                                @if(\Illuminate\Support\Facades\Auth::guard('teacher')->check() && !auth()->user()->isTeacher())
+                                    <a href="{{ route('teacher.dashboard') }}" class="flex items-center gap-2 px-4 py-1.5 text-xs text-emerald-700 font-semibold hover:bg-emerald-50 transition-colors">
+                                        • Sesi Pengajar Aktif →
+                                    </a>
+                                @endif
+
+                                <div class="border-t border-[#EBEBED] my-1"></div>
+
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <input type="hidden" name="guard" value="{{ auth()->user()->role }}">
+                                    <button type="submit" class="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors text-left font-medium">
+                                        Keluar
+                                    </button>
+                                </form>
+                            </div>
+                        </details>
+                    @else
+                        <a href="{{ route('register') }}"
+                           style="font-family: var(--font-raleway);"
+                           class="bg-[#00577E] hover:bg-[#00354F] text-white font-semibold text-[15px] px-5 py-2.5 rounded-[16px] transition-colors shadow-xs">
+                            Register
+                        </a>
+                        <a href="{{ route('login') }}"
+                           style="font-family: var(--font-raleway);"
+                           class="bg-transparent border-2 border-[#00354F] text-[#1E1E1E] hover:bg-[#D6EAFF] font-semibold text-[15px] px-5 py-2 rounded-[16px] transition-colors">
+                            Sign in
+                        </a>
+                    @endauth
+                </div>
+
+                <!-- Mobile Hamburger Button -->
+                <div class="flex md:hidden items-center">
+                    <label for="navbar-menu-toggle" class="p-2 rounded-full text-[#00354F] hover:bg-white/60 cursor-pointer" aria-label="Buka menu navigasi">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div class="hidden peer-checked:block md:hidden border-t border-white/50 bg-white/95 backdrop-blur-xl rounded-b-[32px] px-5 pt-3 pb-5 space-y-3 text-[#00354F]">
+            <div class="space-y-1 font-semibold">
+                <a href="{{ Route::has('home') ? route('home') : url('/') }}#fitur" class="block px-3 py-2 rounded-xl hover:bg-[#D6EAFF]/50">Fitur</a>
+                <a href="{{ Route::has('courses.index') ? route('courses.index') : url('/courses') }}" class="block px-3 py-2 rounded-xl hover:bg-[#D6EAFF]/50">Kursus</a>
+                <a href="{{ Route::has('home') ? route('home') : url('/') }}#faq" class="block px-3 py-2 rounded-xl hover:bg-[#D6EAFF]/50">FAQ</a>
+                <a href="{{ Route::has('home') ? route('home') : url('/') }}#tentang" class="block px-3 py-2 rounded-xl hover:bg-[#D6EAFF]/50">Tentang</a>
             </div>
 
-            <!-- Desktop Auth / User Action -->
-            <div class="hidden md:flex items-center gap-3">
+            <div class="pt-3 border-t border-[#EBEBED]">
                 @auth
-                    <!-- User Dropdown (Pure HTML details/summary) -->
-                    <details class="relative">
-                        <summary class="list-none cursor-pointer flex items-center gap-3 py-1.5 px-3 rounded-xl bg-dark-900/80 hover:bg-dark-800 border border-dark-800 hover:border-dark-700 transition-all select-none">
-                            <div class="w-8 h-8 rounded-lg bg-primary-600 flex items-center justify-center text-white font-semibold text-xs shadow-sm">
-                                {{ strtoupper(substr(auth()->user()->name ?? 'U', 0, 1)) }}
-                            </div>
-                            <div class="text-left text-xs">
-                                <div class="font-medium text-white truncate max-w-[120px]">{{ auth()->user()->name }}</div>
-                                <div class="text-accent-400 font-semibold flex items-center gap-1">
-                                    <span>{{ auth()->user()->getTotalXp() }} XP</span>
-                                    <span class="text-dark-500">•</span>
-                                    <span>Lv. {{ auth()->user()->getLevel() }}</span>
-                                </div>
-                            </div>
-                            <svg class="w-4 h-4 text-dark-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                            </svg>
-                        </summary>
-
-                        <div class="absolute right-0 mt-2 w-56 rounded-xl bg-dark-900 border border-dark-800 shadow-2xl py-2 z-50">
-                            <div class="px-4 py-2 border-b border-dark-800">
-                                <p class="text-xs text-dark-400">Masuk sebagai</p>
-                                <p class="text-sm font-semibold text-white truncate">{{ auth()->user()->email }}</p>
-                            </div>
-
-                            @if(auth()->user()->role === 'admin')
-                                <a href="{{ Route::has('admin.dashboard') ? route('admin.dashboard') : url('/admin/dashboard') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-dark-200 hover:text-white hover:bg-dark-800 transition-colors">
-                                    <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                                    </svg>
-                                    Dashboard Admin
-                                </a>
-                            @else
-                                <a href="{{ Route::has('student.dashboard') ? route('student.dashboard') : url('/student/dashboard') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-dark-200 hover:text-white hover:bg-dark-800 transition-colors">
-                                    <svg class="w-4 h-4 text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                                    </svg>
-                                    Dashboard Siswa
-                                </a>
-                                <a href="{{ Route::has('student.courses') ? route('student.courses') : url('/student/courses') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-dark-200 hover:text-white hover:bg-dark-800 transition-colors">
-                                    <svg class="w-4 h-4 text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                                    </svg>
-                                    Kursus Saya
-                                </a>
-                                <a href="{{ Route::has('student.profile') ? route('student.profile') : url('/student/profile') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-dark-200 hover:text-white hover:bg-dark-800 transition-colors">
-                                    <svg class="w-4 h-4 text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                    </svg>
-                                    Profil Saya
-                                </a>
-                            @endif
-
-                            <div class="border-t border-dark-800 my-1"></div>
-
-                            <form method="POST" action="{{ Route::has('logout') ? route('logout') : url('/logout') }}">
-                                @csrf
-                                <button type="submit" class="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-danger hover:bg-dark-800 transition-colors text-left">
-                                    <svg class="w-4 h-4 text-danger" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                                    </svg>
-                                    Keluar
-                                </button>
-                            </form>
-                        </div>
-                    </details>
+                    <div class="px-3 py-2 mb-2 rounded-xl bg-[#F0F7FF] border border-[#D6EAFF]">
+                        <div class="text-sm font-bold text-[#00354F]">{{ auth()->user()->name }}</div>
+                        <div class="text-xs text-[#53555B]">{{ auth()->user()->email }}</div>
+                    </div>
+                    <div class="space-y-1">
+                        @if(auth()->user()->isAdmin())
+                            <a href="{{ route('admin.dashboard') }}" class="block px-3 py-2 rounded-xl text-sm font-medium hover:bg-[#D6EAFF]/50">Dashboard Admin</a>
+                        @elseif(auth()->user()->isTeacher())
+                            <a href="{{ route('teacher.dashboard') }}" class="block px-3 py-2 rounded-xl text-sm font-medium hover:bg-[#D6EAFF]/50">Dashboard Pengajar</a>
+                        @else
+                            <a href="{{ route('student.dashboard') }}" class="block px-3 py-2 rounded-xl text-sm font-medium hover:bg-[#D6EAFF]/50">Dashboard Siswa</a>
+                        @endif
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <input type="hidden" name="guard" value="{{ auth()->user()->role }}">
+                            <button type="submit" class="w-full text-left px-3 py-2 rounded-xl text-sm font-semibold text-red-600 hover:bg-red-50">
+                                Keluar
+                            </button>
+                        </form>
+                    </div>
                 @else
-                    <a href="{{ Route::has('login') ? route('login') : url('/login') }}" class="text-sm font-medium text-dark-200 hover:text-white px-4 py-2 transition-colors">
-                        Masuk
-                    </a>
-                    <a href="{{ Route::has('register') ? route('register') : url('/register') }}" class="btn-primary text-sm">
-                        Daftar Gratis
-                    </a>
+                    <div class="grid grid-cols-2 gap-3 pt-1">
+                        <a href="{{ route('register') }}" class="bg-[#00577E] text-white text-center text-sm font-semibold py-2.5 rounded-xl">Register</a>
+                        <a href="{{ route('login') }}" class="border-2 border-[#00354F] text-[#1E1E1E] text-center text-sm font-semibold py-2.5 rounded-xl">Sign in</a>
+                    </div>
                 @endauth
             </div>
-
-            <!-- Mobile Hamburger Button (CSS Toggle) -->
-            <div class="flex md:hidden items-center">
-                <label for="navbar-menu-toggle" class="p-2 rounded-lg text-dark-300 hover:text-white hover:bg-dark-900 cursor-pointer focus:outline-hidden" aria-label="Buka menu navigasi">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                    </svg>
-                </label>
-            </div>
         </div>
-    </div>
-
-    <!-- Mobile Menu (Controlled by hidden checkbox peer) -->
-    <div class="hidden peer-checked:block md:hidden border-t border-dark-800 bg-dark-950/95 backdrop-blur-xl px-4 pt-3 pb-6 space-y-3">
-        <div class="space-y-1">
-            <a href="{{ Route::has('home') ? route('home') : url('/') }}"
-               class="block px-3 py-2 rounded-lg text-base font-medium {{ (request()->is('/') || request()->routeIs('home')) ? 'text-primary-400 bg-primary-950/50' : 'text-dark-200 hover:text-white hover:bg-dark-900' }}">
-                Beranda
-            </a>
-            <a href="{{ Route::has('courses.index') ? route('courses.index') : url('/courses') }}"
-               class="block px-3 py-2 rounded-lg text-base font-medium {{ (request()->is('courses*') || request()->routeIs('courses.*')) ? 'text-primary-400 bg-primary-950/50' : 'text-dark-200 hover:text-white hover:bg-dark-900' }}">
-                Jelajahi Kursus
-            </a>
-        </div>
-
-        <div class="pt-4 border-t border-dark-800">
-            @auth
-                <div class="px-3 py-2 mb-2 flex items-center justify-between bg-dark-900/60 rounded-lg">
-                    <div>
-                        <div class="text-sm font-semibold text-white">{{ auth()->user()->name }}</div>
-                        <div class="text-xs text-dark-400">{{ auth()->user()->email }}</div>
-                    </div>
-                    <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-accent-500/20 text-accent-400 border border-accent-500/30">
-                        {{ auth()->user()->xp ?? 0 }} XP
-                    </span>
-                </div>
-
-                <div class="space-y-1">
-                    @if(auth()->user()->role === 'admin')
-                        <a href="{{ Route::has('admin.dashboard') ? route('admin.dashboard') : url('/admin/dashboard') }}" class="block px-3 py-2 rounded-lg text-sm text-dark-200 hover:text-white hover:bg-dark-900">
-                            Dashboard Admin
-                        </a>
-                    @else
-                        <a href="{{ Route::has('student.dashboard') ? route('student.dashboard') : url('/student/dashboard') }}" class="block px-3 py-2 rounded-lg text-sm text-dark-200 hover:text-white hover:bg-dark-900">
-                            Dashboard Siswa
-                        </a>
-                        <a href="{{ Route::has('student.courses') ? route('student.courses') : url('/student/courses') }}" class="block px-3 py-2 rounded-lg text-sm text-dark-200 hover:text-white hover:bg-dark-900">
-                            Kursus Saya
-                        </a>
-                        <a href="{{ Route::has('student.profile') ? route('student.profile') : url('/student/profile') }}" class="block px-3 py-2 rounded-lg text-sm text-dark-200 hover:text-white hover:bg-dark-900">
-                            Profil Saya
-                        </a>
-                    @endif
-
-                    <form method="POST" action="{{ Route::has('logout') ? route('logout') : url('/logout') }}">
-                        @csrf
-                        <button type="submit" class="w-full text-left px-3 py-2 rounded-lg text-sm text-danger hover:bg-dark-900">
-                            Keluar
-                        </button>
-                    </form>
-                </div>
-            @else
-                <div class="grid grid-cols-2 gap-3 pt-2">
-                    <a href="{{ Route::has('login') ? route('login') : url('/login') }}" class="btn-secondary text-center text-sm py-2.5">
-                        Masuk
-                    </a>
-                    <a href="{{ Route::has('register') ? route('register') : url('/register') }}" class="btn-primary text-center text-sm py-2.5">
-                        Daftar
-                    </a>
-                </div>
-            @endauth
-        </div>
-    </div>
-</nav>
+    </nav>
+</header>

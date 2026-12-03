@@ -24,17 +24,17 @@
 <div {{ $attributes->merge(['class' => 'w-full']) }}>
     @if($showLabel)
         <div class="flex items-center justify-between gap-2 mb-1.5 {{ $labelClass }}">
-            <span class="text-dark-300 font-medium">
+            <span class="text-[#53555B] font-medium">
                 {{ $slot->isNotEmpty() ? $slot : 'Progres' }}
             </span>
-            <span class="text-primary-400 font-semibold font-mono">
+            <span class="text-[#007CB1] font-semibold font-mono">
                 {{ $rounded }}%
             </span>
         </div>
     @endif
 
-    <div class="w-full bg-dark-800 rounded-full {{ $heightClass }} overflow-hidden p-0.5 border border-dark-700/40 shadow-inner">
-        <div class="h-full rounded-full bg-primary-500 shadow-md shadow-primary-500/20 transition-all duration-1000 ease-out"
+    <div class="w-full bg-[#EBEBED] rounded-full {{ $heightClass }} overflow-hidden p-0.5 border border-[#D6EAFF]">
+        <div class="h-full rounded-full bg-[#007CB1] transition-all duration-1000 ease-out"
              style="width: {{ $pct }}%;">
         </div>
     </div>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Support\PasswordResetLogHelper;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,6 +19,8 @@ class ResetPasswordController extends Controller
      */
     public function showResetForm(Request $request, string $token): View
     {
+        PasswordResetLogHelper::cleanup();
+
         return view('auth.reset-password', [
             'token' => $token,
             'email' => $request->query('email', ''),
@@ -55,6 +58,8 @@ class ResetPasswordController extends Controller
         );
 
         if ($status === Password::PASSWORD_RESET) {
+            PasswordResetLogHelper::cleanup($request->input('email'));
+
             return redirect()->route('login')->with('success', 'Password Anda telah berhasil direset. Silakan masuk dengan password baru.');
         }
 

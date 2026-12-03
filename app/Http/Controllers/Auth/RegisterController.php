@@ -47,10 +47,11 @@ class RegisterController extends Controller
             'role' => 'student',
         ]);
 
-        Auth::login($user);
+        Auth::guard('student')->login($user);
+        Auth::shouldUse('student');
 
-        $request->session()->regenerate();
+        $request->session()->regenerate(false);
 
-        return redirect()->route('student.dashboard')->with('success', 'Selamat datang di LearnHub, ' . $user->name . '! Akun Anda berhasil dibuat.');
+        return redirect()->route('student.dashboard')->with('success', 'Selamat datang di Jagoan IT, ' . $user->name . '! Akun Anda berhasil dibuat.');
     }
 }

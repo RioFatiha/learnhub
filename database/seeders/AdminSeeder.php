@@ -13,7 +13,7 @@ class AdminSeeder extends Seeder
         User::firstOrCreate(
             ['email' => 'admin@learnhub.com'],
             [
-                'name' => 'Admin LearnHub',
+                'name' => 'Admin Jagoan IT',
                 'password' => Hash::make('password'),
                 'role' => 'admin',
                 'email_verified_at' => now(),

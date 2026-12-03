@@ -20,11 +20,11 @@
     ];
 
     $classes = match($normalized) {
-        'pending', 'waiting', 'process' => 'bg-accent-500/15 text-accent-400 border-accent-500/30',
-        'approved', 'issued', 'completed', 'active', 'success' => 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
-        'rejected', 'revoked', 'failed', 'danger', 'inactive' => 'bg-rose-500/15 text-rose-400 border-rose-500/30',
-        'published', 'info', 'primary' => 'bg-primary-500/15 text-primary-400 border-primary-500/30',
-        'draft', 'default', default => 'bg-dark-700/60 text-dark-300 border-dark-600/40'
+        'pending', 'waiting', 'process' => 'bg-amber-50 text-amber-700 border-amber-200',
+        'approved', 'issued', 'completed', 'active', 'success' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        'rejected', 'revoked', 'failed', 'danger', 'inactive' => 'bg-rose-50 text-rose-700 border-rose-200',
+        'published', 'info', 'primary' => 'bg-[#D6EAFF]/60 text-[#00577E] border-[#7EC7FF]/50',
+        'draft', 'default', default => 'bg-[#EBEBED] text-[#53555B] border-[#C2C3C7]'
     };
 
     $display = $text ?: ($defaults[$normalized] ?? ucfirst($type));

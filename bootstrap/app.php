@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Middleware\AdminMiddleware;
+use App\Http\Middleware\ResolvePublicAuthGuard;
 use App\Http\Middleware\StudentMiddleware;
+use App\Http\Middleware\TeacherMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,16 +17,24 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'admin' => AdminMiddleware::class,
+            'teacher' => TeacherMiddleware::class,
             'student' => StudentMiddleware::class,
+            'public.guard' => ResolvePublicAuthGuard::class,
         ]);
 
         $middleware->redirectGuestsTo(fn () => route('login'));
 
         $middleware->redirectUsersTo(function () {
-            if (auth()->check() && auth()->user()->isAdmin()) {
+            if (\Illuminate\Support\Facades\Auth::guard('admin')->check()) {
                 return route('admin.dashboard');
             }
-            return route('student.dashboard');
+            if (\Illuminate\Support\Facades\Auth::guard('teacher')->check()) {
+                return route('teacher.dashboard');
+            }
+            if (\Illuminate\Support\Facades\Auth::guard('student')->check()) {
+                return route('student.dashboard');
+            }
+            return route('home');
         });
     })
     ->withExceptions(function (Exceptions $exceptions): void {

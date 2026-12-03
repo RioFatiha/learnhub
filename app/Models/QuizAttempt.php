@@ -60,4 +60,33 @@ class QuizAttempt extends Model
     {
         return $this->hasMany(QuizAnswer::class, 'attempt_id');
     }
+
+    /**
+     * Get attempt IDs that count for teacher scores:
+     * - If a student has >= 2 attempts for a quiz, only the 2nd attempt is used.
+     * - If a student only has 1 attempt and passed, that attempt is used.
+     * - If a student failed on the 1st attempt without retaking yet, it is excluded until the 2nd attempt.
+     *
+     * @param \Illuminate\Support\Collection|array $courseIds
+     * @return array<int>
+     */
+    public static function effectiveTeacherAttemptIds($courseIds): array
+    {
+        $attempts = self::whereHas('quiz.lesson.chapter.course', function ($q) use ($courseIds) {
+            $q->whereIn('id', $courseIds);
+        })
+            ->orderBy('id')
+            ->get(['id', 'quiz_id', 'enrollment_id', 'status']);
+
+        $effectiveIds = [];
+        foreach ($attempts->groupBy(fn ($a) => $a->quiz_id . '-' . $a->enrollment_id) as $group) {
+            if ($group->count() >= 2) {
+                $effectiveIds[] = $group->values()->get(1)->id;
+            } elseif ($group->first()->status === 'passed') {
+                $effectiveIds[] = $group->first()->id;
+            }
+        }
+
+        return $effectiveIds;
+    }
 }

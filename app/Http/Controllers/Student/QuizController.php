@@ -17,6 +17,8 @@ use Illuminate\View\View;
 
 class QuizController extends Controller
 {
+    public const MAX_ATTEMPTS = 3;
+
     /**
      * Display the quiz questions and choices for student.
      */
@@ -35,10 +37,22 @@ class QuizController extends Controller
         // Previous attempts
         $previousAttempts = QuizAttempt::where('quiz_id', $quiz->id)
             ->where('enrollment_id', $enrollment->id)
-            ->latest()
+            ->latest('id')
             ->get();
 
-        return view('student.quiz.show', compact('course', 'lesson', 'quiz', 'previousAttempts'));
+        $maxAttempts = self::MAX_ATTEMPTS;
+        $attemptsCount = $previousAttempts->count();
+        $canAttempt = $attemptsCount < $maxAttempts;
+
+        return view('student.quiz.show', compact(
+            'course',
+            'lesson',
+            'quiz',
+            'previousAttempts',
+            'maxAttempts',
+            'attemptsCount',
+            'canAttempt'
+        ));
     }
 
     /**
@@ -48,6 +62,18 @@ class QuizController extends Controller
     {
         $user = auth()->user();
         $enrollment = $user->enrollments()->where('course_id', $course->id)->firstOrFail();
+
+        $existingAttemptsCount = QuizAttempt::where('quiz_id', $quiz->id)
+            ->where('enrollment_id', $enrollment->id)
+            ->count();
+
+        if ($existingAttemptsCount >= self::MAX_ATTEMPTS) {
+            return redirect()->route('student.quizzes.show', [
+                'course' => $course->slug,
+                'lesson' => $lesson->id,
+                'quiz' => $quiz->id,
+            ])->with('error', 'Anda telah mencapai batas maksimal pengerjaan kuis (' . self::MAX_ATTEMPTS . ' kali).');
+        }
 
         $quiz->load(['questions.options']);
         $submittedAnswers = $request->input('answers', []);
@@ -119,6 +145,8 @@ class QuizController extends Controller
             'attempt' => $attempt->id,
         ]);
 
+        $attemptNumber = $existingAttemptsCount + 1;
+
         if ($status === 'passed') {
             $msg = "Selamat, Anda dinyatakan LULUS kuis dengan nilai {$score}%!";
             if ($xpAwarded) {
@@ -127,7 +155,11 @@ class QuizController extends Controller
             return $redirect->with('success', $msg);
         }
 
-        return $redirect->with('error', "Nilai Anda {$score}%. Belum mencapai nilai kelulusan minimum ({$quiz->passing_score}%). Jangan menyerah, coba lagi!");
+        if ($attemptNumber === 1) {
+            return $redirect->with('error', "Nilai Anda {$score}% (di bawah batas minimal {$quiz->passing_score}%). Anda wajib mengulang kuis! Nilai yang akan dicatat ke data guru adalah nilai kuis kedua.");
+        }
+
+        return $redirect->with('error', "Nilai Anda {$score}%. Belum mencapai nilai kelulusan minimum ({$quiz->passing_score}%).");
     }
 
     /**
@@ -144,6 +176,29 @@ class QuizController extends Controller
 
         $attempt->load(['answers.question.options', 'answers.selectedOption']);
 
-        return view('student.quiz.result', compact('course', 'lesson', 'quiz', 'attempt'));
+        $attemptNumber = QuizAttempt::where('quiz_id', $quiz->id)
+            ->where('enrollment_id', $enrollment->id)
+            ->where('id', '<=', $attempt->id)
+            ->count();
+
+        $totalAttemptsCount = QuizAttempt::where('quiz_id', $quiz->id)
+            ->where('enrollment_id', $enrollment->id)
+            ->count();
+
+        $maxAttempts = self::MAX_ATTEMPTS;
+        $showAnswerKey = $attemptNumber >= 2;
+        $canRetake = $totalAttemptsCount < $maxAttempts;
+
+        return view('student.quiz.result', compact(
+            'course',
+            'lesson',
+            'quiz',
+            'attempt',
+            'attemptNumber',
+            'totalAttemptsCount',
+            'maxAttempts',
+            'showAnswerKey',
+            'canRetake'
+        ));
     }
 }

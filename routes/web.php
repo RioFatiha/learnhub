@@ -20,26 +20,33 @@ use App\Http\Controllers\Student\CertificateController as StudentCertificateCont
 use App\Http\Controllers\Student\ProfileController as StudentProfileController;
 use App\Http\Controllers\Student\ReviewController as StudentReviewController;
 
+// Teacher Controllers
+use App\Http\Controllers\Teacher\DashboardController as TeacherDashboardController;
+use App\Http\Controllers\Teacher\CourseController as TeacherCourseController;
+use App\Http\Controllers\Teacher\ChapterController as TeacherChapterController;
+use App\Http\Controllers\Teacher\LessonController as TeacherLessonController;
+use App\Http\Controllers\Teacher\QuizController as TeacherQuizController;
+use App\Http\Controllers\Teacher\ScoreController as TeacherScoreController;
+use App\Http\Controllers\Teacher\StudentController as TeacherStudentController;
+use App\Http\Controllers\Teacher\CategoryController as TeacherCategoryController;
+
 // Admin Controllers
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
-use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
-use App\Http\Controllers\Admin\CourseController as AdminCourseController;
-use App\Http\Controllers\Admin\ChapterController as AdminChapterController;
-use App\Http\Controllers\Admin\LessonController as AdminLessonController;
-use App\Http\Controllers\Admin\QuizController as AdminQuizController;
 use App\Http\Controllers\Admin\TransactionController as AdminTransactionController;
 use App\Http\Controllers\Admin\StudentController as AdminStudentController;
 use App\Http\Controllers\Admin\CertificateController as AdminCertificateController;
-use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
+use App\Http\Controllers\Admin\TeacherController as AdminTeacherController;
 
 /*
 |--------------------------------------------------------------------------
 | Public Routes
 |--------------------------------------------------------------------------
 */
-Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::get('/courses', [CatalogController::class, 'index'])->name('courses.index');
-Route::get('/courses/{course}', [CatalogController::class, 'show'])->name('courses.show');
+Route::middleware('public.guard')->group(function () {
+    Route::get('/', [HomeController::class, 'index'])->name('home');
+    Route::get('/courses', [CatalogController::class, 'index'])->name('courses.index');
+    Route::get('/courses/{course}', [CatalogController::class, 'show'])->name('courses.show');
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -49,10 +56,12 @@ Route::get('/courses/{course}', [CatalogController::class, 'show'])->name('cours
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [LoginController::class, 'login']);
+
     Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
     Route::post('/register', [RegisterController::class, 'register']);
-    Route::get('/forgot-password', [ForgotPasswordController::class, 'showForgotForm'])->name('password.request');
-    Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLink'])->name('password.email');
+
+    Route::get('/forgot-password', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
+    Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
     Route::get('/reset-password/{token}', [ResetPasswordController::class, 'showResetForm'])->name('password.reset');
     Route::post('/reset-password', [ResetPasswordController::class, 'reset'])->name('password.update');
 });
@@ -62,7 +71,7 @@ Route::middleware('guest')->group(function () {
 | Authenticated Shared Routes
 |--------------------------------------------------------------------------
 */
-Route::middleware('auth')->group(function () {
+Route::middleware('auth:admin,teacher,student,web')->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 });
 
@@ -71,7 +80,7 @@ Route::middleware('auth')->group(function () {
 | Student Protected Routes
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'student'])->prefix('student')->name('student.')->group(function () {
+Route::middleware(['auth:student', 'student'])->prefix('student')->name('student.')->group(function () {
     Route::get('/dashboard', [StudentDashboardController::class, 'index'])->name('dashboard');
     Route::get('/courses', [StudentCourseController::class, 'index'])->name('courses');
     
@@ -106,57 +115,74 @@ Route::middleware(['auth', 'student'])->prefix('student')->name('student.')->gro
 
 /*
 |--------------------------------------------------------------------------
-| Admin Protected Routes
+| Teacher Protected Routes (Khusus Pengajar: Kelola Kursus, Nilai, Siswa)
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth:teacher', 'teacher'])->prefix('teacher')->name('teacher.')->group(function () {
+    Route::get('/dashboard', [TeacherDashboardController::class, 'index'])->name('dashboard');
+
+    // Kategori Kursus
+    Route::resource('categories', TeacherCategoryController::class)->except(['show']);
+
+    // Manajemen Kursus
+    Route::resource('courses', TeacherCourseController::class);
+    Route::get('/courses/{course}/manage', [TeacherCourseController::class, 'manage'])->name('courses.manage');
+
+    // Bab (Chapters)
+    Route::post('/courses/{course}/chapters', [TeacherChapterController::class, 'store'])->name('chapters.store');
+    Route::put('/chapters/{chapter}', [TeacherChapterController::class, 'update'])->name('chapters.update');
+    Route::delete('/chapters/{chapter}', [TeacherChapterController::class, 'destroy'])->name('chapters.destroy');
+
+    // Pelajaran (Lessons)
+    Route::get('/chapters/{chapter}/lessons/create', [TeacherLessonController::class, 'create'])->name('lessons.create');
+    Route::post('/chapters/{chapter}/lessons', [TeacherLessonController::class, 'store'])->name('lessons.store');
+    Route::get('/lessons/{lesson}/edit', [TeacherLessonController::class, 'edit'])->name('lessons.edit');
+    Route::put('/lessons/{lesson}', [TeacherLessonController::class, 'update'])->name('lessons.update');
+    Route::delete('/lessons/{lesson}', [TeacherLessonController::class, 'destroy'])->name('lessons.destroy');
+
+    // Kuis & Pertanyaan
+    Route::get('/lessons/{lesson}/quiz', [TeacherQuizController::class, 'manage'])->name('quizzes.manage');
+    Route::post('/lessons/{lesson}/quiz', [TeacherQuizController::class, 'store'])->name('quizzes.store');
+    Route::post('/quizzes/{quiz}/questions', [TeacherQuizController::class, 'storeQuestion'])->name('quizzes.questions.store');
+    Route::get('/questions/{question}/edit', [TeacherQuizController::class, 'editQuestion'])->name('quizzes.questions.edit');
+    Route::put('/questions/{question}', [TeacherQuizController::class, 'updateQuestion'])->name('quizzes.questions.update');
+    Route::delete('/questions/{question}', [TeacherQuizController::class, 'destroyQuestion'])->name('quizzes.questions.destroy');
+
+    // Nilai & Pengerjaan Kuis Siswa
+    Route::get('/scores', [TeacherScoreController::class, 'index'])->name('scores.index');
+    Route::get('/scores/{attempt}', [TeacherScoreController::class, 'show'])->name('scores.show');
+    Route::put('/scores/{attempt}', [TeacherScoreController::class, 'update'])->name('scores.update');
+
+    // Data Siswa Binaan
+    Route::get('/students', [TeacherStudentController::class, 'index'])->name('students.index');
+    Route::get('/students/{student}', [TeacherStudentController::class, 'show'])->name('students.show');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Admin Protected Routes (Hanya Pembayaran, Sertifikat, & Melihat Data Murid)
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth:admin', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
-    // Categories
-    Route::resource('categories', AdminCategoryController::class)->except(['show']);
-
-    // Courses & Curriculum Management
-    Route::resource('courses', AdminCourseController::class);
-    Route::get('/courses/{course}/manage', [AdminCourseController::class, 'manage'])->name('courses.manage');
-
-    // Chapters
-    Route::post('/courses/{course}/chapters', [AdminChapterController::class, 'store'])->name('chapters.store');
-    Route::put('/chapters/{chapter}', [AdminChapterController::class, 'update'])->name('chapters.update');
-    Route::delete('/chapters/{chapter}', [AdminChapterController::class, 'destroy'])->name('chapters.destroy');
-
-    // Lessons
-    Route::get('/chapters/{chapter}/lessons/create', [AdminLessonController::class, 'create'])->name('lessons.create');
-    Route::post('/chapters/{chapter}/lessons', [AdminLessonController::class, 'store'])->name('lessons.store');
-    Route::get('/lessons/{lesson}/edit', [AdminLessonController::class, 'edit'])->name('lessons.edit');
-    Route::put('/lessons/{lesson}', [AdminLessonController::class, 'update'])->name('lessons.update');
-    Route::delete('/lessons/{lesson}', [AdminLessonController::class, 'destroy'])->name('lessons.destroy');
-
-    // Quizzes & Questions
-    Route::get('/lessons/{lesson}/quiz', [AdminQuizController::class, 'manage'])->name('quizzes.manage');
-    Route::post('/lessons/{lesson}/quiz', [AdminQuizController::class, 'store'])->name('quizzes.store');
-    Route::post('/quizzes/{quiz}/questions', [AdminQuizController::class, 'storeQuestion'])->name('quizzes.questions.store');
-    Route::delete('/questions/{question}', [AdminQuizController::class, 'destroyQuestion'])->name('quizzes.questions.destroy');
-
-    // Transactions
+    // Pembayaran / Transaksi
     Route::get('/transactions', [AdminTransactionController::class, 'index'])->name('transactions.index');
     Route::get('/transactions/{order}', [AdminTransactionController::class, 'show'])->name('transactions.show');
     Route::post('/transactions/{order}/approve', [AdminTransactionController::class, 'approve'])->name('transactions.approve');
     Route::post('/transactions/{order}/reject', [AdminTransactionController::class, 'reject'])->name('transactions.reject');
 
-    // Students
+    // Data Murid (Read-only)
     Route::get('/students', [AdminStudentController::class, 'index'])->name('students.index');
     Route::get('/students/{student}', [AdminStudentController::class, 'show'])->name('students.show');
 
-    // Certificates
+    // Manajemen Pengajar (Buat Akun & Kelola Akun Teacher)
+    Route::resource('teachers', AdminTeacherController::class);
+
+    // Sertifikat
     Route::get('/certificates', [AdminCertificateController::class, 'index'])->name('certificates.index');
     Route::get('/certificates/create', [AdminCertificateController::class, 'create'])->name('certificates.create');
     Route::post('/certificates', [AdminCertificateController::class, 'store'])->name('certificates.store');
     Route::post('/certificates/{certificate}/toggle', [AdminCertificateController::class, 'toggleStatus'])->name('certificates.toggle');
     Route::delete('/certificates/{certificate}', [AdminCertificateController::class, 'destroy'])->name('certificates.destroy');
-
-    // Reviews Moderation
-    Route::get('/reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
-    Route::post('/reviews/{review}/approve', [AdminReviewController::class, 'approve'])->name('reviews.approve');
-    Route::post('/reviews/{review}/reject', [AdminReviewController::class, 'reject'])->name('reviews.reject');
-    Route::delete('/reviews/{review}', [AdminReviewController::class, 'destroy'])->name('reviews.destroy');
 });

@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
-            $table->enum('role', ['student', 'admin'])->default('student');
+            $table->string('role', 30)->default('student');
             $table->string('avatar')->nullable();
             $table->rememberToken();
             $table->timestamps();

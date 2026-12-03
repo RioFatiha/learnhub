@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -34,34 +36,56 @@ class LoginController extends Controller
         ]);
 
         $remember = $request->boolean('remember');
+        $user = User::where('email', $credentials['email'])->first();
 
-        if (Auth::attempt($credentials, $remember)) {
-            $request->session()->regenerate();
-
-            /** @var \App\Models\User $user */
-            $user = Auth::user();
-
-            if ($user->isAdmin()) {
-                return redirect()->intended(route('admin.dashboard'));
-            }
-
-            return redirect()->intended(route('student.dashboard'));
+        if (!$user || !Hash::check($credentials['password'], $user->password)) {
+            throw ValidationException::withMessages([
+                'email' => ['Email atau password yang Anda masukkan salah.'],
+            ]);
         }
 
-        throw ValidationException::withMessages([
-            'email' => ['Email atau password yang Anda masukkan salah.'],
-        ]);
+        $guard = in_array($user->role, ['admin', 'teacher', 'student']) ? $user->role : 'student';
+
+        Auth::guard($guard)->login($user, $remember);
+        Auth::shouldUse($guard);
+
+        // Preserve existing role sessions and CSRF token across open browser tabs
+        $request->session()->regenerate(false);
+
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.dashboard');
+        }
+
+        if ($user->isTeacher()) {
+            return redirect()->route('teacher.dashboard');
+        }
+
+        return redirect()->route('student.dashboard');
     }
 
     /**
-     * Log the user out of the application.
+     * Log the user out of the specified role guard (without breaking other active role tabs).
      */
     public function logout(Request $request): RedirectResponse
     {
-        Auth::logout();
+        $guard = $request->input('guard');
 
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        if ($guard && in_array($guard, ['admin', 'teacher', 'student', 'web'])) {
+            Auth::guard($guard)->logout();
+        } else {
+            foreach (['admin', 'teacher', 'student', 'web'] as $g) {
+                Auth::guard($g)->logout();
+            }
+        }
+
+        $hasOtherSession = Auth::guard('admin')->check()
+            || Auth::guard('teacher')->check()
+            || Auth::guard('student')->check();
+
+        if (!$hasOtherSession) {
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
 
         return redirect('/')->with('success', 'Anda telah berhasil keluar.');
     }

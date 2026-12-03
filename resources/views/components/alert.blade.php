@@ -14,23 +14,23 @@
 
     $config = match($normalizedType) {
         'success' => [
-            'bg' => 'bg-emerald-950/40 border-emerald-500/30 text-emerald-200',
-            'iconColor' => 'text-emerald-400',
+            'bg' => 'bg-emerald-50 border-emerald-200 text-emerald-800',
+            'iconColor' => 'text-emerald-600',
             'badge' => 'Sukses'
         ],
         'warning' => [
-            'bg' => 'bg-amber-950/40 border-amber-500/30 text-amber-200',
-            'iconColor' => 'text-amber-400',
+            'bg' => 'bg-amber-50 border-amber-200 text-amber-800',
+            'iconColor' => 'text-amber-600',
             'badge' => 'Peringatan'
         ],
         'danger' => [
-            'bg' => 'bg-rose-950/40 border-rose-500/30 text-rose-200',
-            'iconColor' => 'text-rose-400',
+            'bg' => 'bg-rose-50 border-rose-200 text-rose-800',
+            'iconColor' => 'text-rose-600',
             'badge' => 'Perhatian'
         ],
         'info' => [
-            'bg' => 'bg-blue-950/40 border-blue-500/30 text-blue-200',
-            'iconColor' => 'text-blue-400',
+            'bg' => 'bg-[#F0F7FF] border-[#D6EAFF] text-[#00354F]',
+            'iconColor' => 'text-[#007CB1]',
             'badge' => 'Info'
         ]
     };
@@ -40,7 +40,7 @@
     <!-- CSS-only dismissal checkbox -->
     <input type="checkbox" id="{{ $id }}" class="hidden peer">
 
-    <div class="peer-checked:hidden flex items-start justify-between gap-3 p-4 rounded-xl border backdrop-blur-md shadow-lg transition-all duration-300 {{ $config['bg'] }}">
+    <div class="peer-checked:hidden flex items-start justify-between gap-3 p-4 rounded-xl border shadow-sm transition-all duration-300 {{ $config['bg'] }}">
         <div class="flex items-start gap-3">
             <!-- Icon per type -->
             <div class="shrink-0 mt-0.5 {{ $config['iconColor'] }}">
@@ -70,7 +70,7 @@
         </div>
 
         <!-- Close Button (Triggers Checkbox) -->
-        <label for="{{ $id }}" class="shrink-0 p-1 rounded-lg text-dark-400 hover:text-white hover:bg-dark-800/40 cursor-pointer transition-colors" aria-label="Tutup notifikasi">
+        <label for="{{ $id }}" class="shrink-0 p-1 rounded-lg text-[#767880] hover:text-[#001623] hover:bg-black/5 cursor-pointer transition-colors" aria-label="Tutup notifikasi">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
             </svg>

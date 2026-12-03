@@ -1,15 +1,15 @@
 @extends('layouts.student')
 
-@section('title', 'Riwayat Transaksi - LearnHub')
+@section('title', 'Riwayat Transaksi - Jagoan IT')
 @section('header_title', 'Riwayat Transaksi')
 
 @section('content')
 <div class="space-y-6 scroll-animate">
-    <div class="p-6 sm:p-8 rounded-2xl bg-dark-900 border border-dark-800">
+    <div class="p-6 sm:p-8 rounded-2xl bg-[#FDFDFD] border border-[#D6EAFF]">
         <div class="flex items-center justify-between mb-6">
             <div>
-                <h2 class="text-xl font-bold font-heading text-white">Daftar Pembelian Kursus</h2>
-                <p class="text-xs text-dark-400 mt-1">Pantau status transaksi dan akses materi kursus yang telah disetujui.</p>
+                <h2 class="text-xl font-bold font-heading text-[#001623]">Daftar Pembelian Kursus</h2>
+                <p class="text-xs text-[#333438] mt-1">Pantau status transaksi dan akses materi kursus yang telah disetujui.</p>
             </div>
         </div>
 
@@ -17,7 +17,7 @@
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs">
                     <thead>
-                        <tr class="border-b border-dark-800 text-dark-400 uppercase tracking-wider font-semibold">
+                        <tr class="border-b border-[#D6EAFF] text-[#333438] uppercase tracking-wider font-semibold">
                             <th class="py-3 px-4">No. Pesanan</th>
                             <th class="py-3 px-4">Kursus</th>
                             <th class="py-3 px-4">Total</th>
@@ -26,7 +26,7 @@
                             <th class="py-3 px-4 text-right">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-dark-800">
+                    <tbody class="divide-y divide-[#D6EAFF]">
                         @foreach($orders as $order)
                             @php
                                 $item = $order->orderItems->first();
@@ -34,33 +34,33 @@
                                 $payment = $order->payment;
                                 $status = $payment?->status ?? $order->status;
                             @endphp
-                            <tr class="hover:bg-dark-800/50 transition-colors">
-                                <td class="py-4 px-4 font-mono font-semibold text-white">
+                            <tr class="hover:bg-[#F0F7FF]/50 transition-colors">
+                                <td class="py-4 px-4 font-mono font-semibold text-[#001623]">
                                     {{ $order->order_number }}
                                 </td>
                                 <td class="py-4 px-4">
-                                    <span class="font-bold text-white block">{{ $course->title ?? 'Kursus' }}</span>
-                                    <span class="text-[11px] text-dark-400">{{ $course->category->name ?? '-' }}</span>
+                                    <span class="font-bold text-[#001623] block">{{ $course->title ?? 'Kursus' }}</span>
+                                    <span class="text-[11px] text-[#333438]">{{ $course->category->name ?? '-' }}</span>
                                 </td>
-                                <td class="py-4 px-4 font-semibold text-white">
+                                <td class="py-4 px-4 font-semibold text-[#001623]">
                                     Rp {{ number_format($order->total_amount, 0, ',', '.') }}
                                 </td>
                                 <td class="py-4 px-4">
                                     @if($status === 'approved')
-                                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-900 text-emerald-200 border border-emerald-700">
+                                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                             Disetujui
                                         </span>
                                     @elseif($status === 'rejected')
-                                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-900 text-red-200 border border-red-700">
+                                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
                                             Ditolak
                                         </span>
                                     @else
-                                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-900 text-amber-200 border border-amber-700">
+                                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
                                             Menunggu Verifikasi
                                         </span>
                                     @endif
                                 </td>
-                                <td class="py-4 px-4 text-dark-400">
+                                <td class="py-4 px-4 text-[#333438]">
                                     {{ $order->created_at->translatedFormat('d M Y, H:i') }}
                                 </td>
                                 <td class="py-4 px-4 text-right">
@@ -73,7 +73,7 @@
                                             Instruksi Bayar
                                         </a>
                                     @else
-                                        <span class="text-dark-500">-</span>
+                                        <span class="text-[#333438]">-</span>
                                     @endif
                                 </td>
                             </tr>
@@ -82,11 +82,11 @@
                 </table>
             </div>
 
-            <div class="mt-6 pt-4 border-t border-dark-800">
+            <div class="mt-6 pt-4 border-t border-[#D6EAFF]">
                 {{ $orders->links() }}
             </div>
         @else
-            <div class="py-12 text-center text-dark-400 text-xs">
+            <div class="py-12 text-center text-[#333438] text-xs">
                 Belum ada transaksi. Silakan jelajahi katalog kursus dan lakukan pemesanan.
             </div>
         @endif

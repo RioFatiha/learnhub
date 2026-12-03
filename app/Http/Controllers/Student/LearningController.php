@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\LessonProgress;
+use App\Models\QuizAttempt;
 use App\Services\XpService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -72,8 +73,20 @@ class LearningController extends Controller
             ? $allLessons->get($currentIndex + 1)
             : null;
 
-        // Check if student has review for this course
+        // Check if student has started the quiz for this lesson (if quiz exists)
+        $hasStartedQuiz = false;
+        if ($enrollment && $lesson->quiz) {
+            $hasStartedQuiz = QuizAttempt::where('quiz_id', $lesson->quiz->id)
+                ->where('enrollment_id', $enrollment->id)
+                ->exists();
+        }
+
+        // Check if student has review for this course & whether course is completed
         $existingReview = $enrollment?->review;
+        $isCourseCompleted = $enrollment
+            && $allLessons->count() > 0
+            && count($completedLessonIds) >= $allLessons->count();
+        $mustSubmitReview = $isCourseCompleted && !$existingReview;
 
         return view('student.learning.show', compact(
             'course',
@@ -84,7 +97,10 @@ class LearningController extends Controller
             'completedLessonIds',
             'previousLesson',
             'nextLesson',
-            'existingReview'
+            'existingReview',
+            'hasStartedQuiz',
+            'isCourseCompleted',
+            'mustSubmitReview'
         ));
     }
 
@@ -95,6 +111,17 @@ class LearningController extends Controller
     {
         $user = auth()->user();
         $enrollment = $user->enrollments()->where('course_id', $course->id)->firstOrFail();
+
+        if ($lesson->quiz) {
+            $hasAttempted = QuizAttempt::where('quiz_id', $lesson->quiz->id)
+                ->where('enrollment_id', $enrollment->id)
+                ->exists();
+
+            if (!$hasAttempted) {
+                return redirect()->route('student.courses.learn', ['course' => $course->slug, 'lesson' => $lesson->id])
+                    ->with('error', 'Anda harus mengerjakan kuis terlebih dahulu sebelum menandai pelajaran ini selesai.');
+            }
+        }
 
         // Record progress in lesson_progress
         $progress = LessonProgress::firstOrCreate(

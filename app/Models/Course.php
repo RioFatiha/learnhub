@@ -21,6 +21,7 @@ class Course extends Model
      */
     protected $fillable = [
         'category_id',
+        'teacher_id',
         'title',
         'slug',
         'description',
@@ -29,6 +30,14 @@ class Course extends Model
         'thumbnail',
         'status',
     ];
+
+    /**
+     * Get the teacher who manages this course.
+     */
+    public function teacher(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'teacher_id');
+    }
 
     /**
      * Get the attributes that should be cast.

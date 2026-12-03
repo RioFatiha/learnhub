@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\PasswordResetLogHelper;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
@@ -83,6 +85,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Get quiz attempts made by this user through enrollments.
+     */
+    public function quizAttempts(): HasManyThrough
+    {
+        return $this->hasManyThrough(QuizAttempt::class, Enrollment::class);
+    }
+
+    /**
      * Check if user is an administrator.
      */
     public function isAdmin(): bool
@@ -91,11 +101,27 @@ class User extends Authenticatable
     }
 
     /**
+     * Check if user is a teacher.
+     */
+    public function isTeacher(): bool
+    {
+        return $this->role === 'teacher';
+    }
+
+    /**
      * Check if user is a student.
      */
     public function isStudent(): bool
     {
         return $this->role === 'student';
+    }
+
+    /**
+     * Get courses taught by this teacher.
+     */
+    public function taughtCourses(): HasMany
+    {
+        return $this->hasMany(Course::class, 'teacher_id');
     }
 
     /**
@@ -179,5 +205,23 @@ class User extends Authenticatable
     public function isEnrolledIn($courseId): bool
     {
         return $this->enrollments()->where('course_id', $courseId)->exists();
+    }
+
+    /**
+     * Send the password reset notification (compact & auto-cleaned when MAIL_MAILER=log).
+     */
+    public function sendPasswordResetNotification($token): void
+    {
+        if (config('mail.default') === 'log') {
+            $url = url(route('password.reset', [
+                'token' => $token,
+                'email' => $this->getEmailForPasswordReset(),
+            ], false));
+
+            PasswordResetLogHelper::logResetLink($this->getEmailForPasswordReset(), $url);
+            return;
+        }
+
+        $this->notify(new ResetPassword($token));
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Support\PasswordResetLogHelper;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
@@ -13,15 +14,19 @@ class ForgotPasswordController extends Controller
     /**
      * Show the form to request a password reset link.
      */
-    public function showForgotForm(): View
+    public function showLinkRequestForm(Request $request): View
     {
-        return view('auth.forgot-password');
+        PasswordResetLogHelper::cleanup();
+
+        return view('auth.forgot-password', [
+            'email' => $request->query('email', ''),
+        ]);
     }
 
     /**
      * Send a reset link to the given user.
      */
-    public function sendResetLink(Request $request): RedirectResponse
+    public function sendResetLinkEmail(Request $request): RedirectResponse
     {
         $request->validate([
             'email' => ['required', 'string', 'email'],

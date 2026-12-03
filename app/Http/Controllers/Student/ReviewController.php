@@ -21,11 +21,13 @@ class ReviewController extends Controller
 
         $validated = $request->validate([
             'rating' => 'required|integer|min:1|max:5',
-            'comment' => 'nullable|string|max:1000',
+            'comment' => 'required|string|min:3|max:1000',
         ], [
             'rating.required' => 'Rating bintang wajib dipilih.',
             'rating.min' => 'Rating minimal 1 bintang.',
             'rating.max' => 'Rating maksimal 5 bintang.',
+            'comment.required' => 'Ulasan wajib diisi.',
+            'comment.min' => 'Ulasan minimal 3 karakter.',
             'comment.max' => 'Ulasan maksimal 1000 karakter.',
         ]);
 
@@ -33,11 +35,12 @@ class ReviewController extends Controller
             ['enrollment_id' => $enrollment->id],
             [
                 'rating' => $validated['rating'],
-                'comment' => $validated['comment'] ?? null,
-                'status' => 'pending', // Menunggu moderasi admin
+                'comment' => $validated['comment'],
+                'status' => 'approved',
             ]
         );
 
-        return back()->with('success', 'Ulasan berhasil dikirim! Ulasan akan tampil setelah dimoderasi oleh admin.');
+        return redirect()->route('student.dashboard')
+            ->with('success', 'Terima kasih! Rating dan ulasan Anda berhasil dikirim.');
     }
 }
