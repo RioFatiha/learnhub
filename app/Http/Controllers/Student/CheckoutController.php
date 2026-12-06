@@ -27,14 +27,18 @@ class CheckoutController extends Controller
                 ->with('info', 'Anda sudah terdaftar di kursus ini.');
         }
 
-        // Check if there is an existing pending order for this course
+        // Check if there is an existing pending or waiting_verification order for this course
         $existingOrder = Order::where('user_id', $user->id)
-            ->where('status', 'pending')
+            ->whereIn('status', ['pending', 'waiting_verification'])
             ->whereHas('orderItems', fn ($q) => $q->where('course_id', $course->id))
             ->latest()
             ->first();
 
         if ($existingOrder) {
+            if ($existingOrder->status === 'waiting_verification') {
+                return redirect()->route('courses.show', $course)
+                    ->with('info', 'Pembayaran Anda untuk kursus ini sudah dikirim dan sedang menunggu verifikasi admin.');
+            }
             return redirect()->route('student.orders.payment', $existingOrder);
         }
 
@@ -53,12 +57,16 @@ class CheckoutController extends Controller
         }
 
         $existingOrder = Order::where('user_id', $user->id)
-            ->where('status', 'pending')
+            ->whereIn('status', ['pending', 'waiting_verification'])
             ->whereHas('orderItems', fn ($q) => $q->where('course_id', $course->id))
             ->latest()
             ->first();
 
         if ($existingOrder) {
+            if ($existingOrder->status === 'waiting_verification') {
+                return redirect()->route('courses.show', $course)
+                    ->with('info', 'Pembayaran Anda untuk kursus ini sudah dikirim dan sedang menunggu verifikasi admin.');
+            }
             return redirect()->route('student.orders.payment', $existingOrder);
         }
 

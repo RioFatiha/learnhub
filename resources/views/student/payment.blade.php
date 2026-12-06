@@ -57,25 +57,27 @@
                     Buka Kursus Saya
                 </a>
             </div>
+        @elseif($order->status === 'waiting_verification')
+            <div class="mt-6 p-5 rounded-xl bg-[#F0F7FF] border border-[#7EC7FF] text-left space-y-3">
+                <p class="text-xs sm:text-sm font-semibold text-[#00577E]">
+                    Bukti pembayaran telah dikirim dan sedang menunggu verifikasi admin.
+                </p>
+                @if($payment && $payment->proof_image)
+                    <a href="{{ asset('storage/' . $payment->proof_image) }}" target="_blank" class="block max-w-xs">
+                        <img src="{{ asset('storage/' . $payment->proof_image) }}" alt="Bukti Pembayaran" class="rounded-xl border border-[#D6EAFF] max-h-48 object-contain">
+                    </a>
+                @endif
+            </div>
+            @php
+                $orderCourse = $order->orderItems->first()?->course;
+            @endphp
+            <div class="mt-5">
+                <a href="{{ $orderCourse ? route('courses.show', $orderCourse) : route('student.courses') }}" class="btn-primary text-xs sm:text-sm px-6 py-2.5">
+                    Kembali ke Kursus
+                </a>
+            </div>
         @else
-            @if($order->status === 'waiting_verification' && $payment && $payment->proof_image)
-                <div class="mt-6 p-4 rounded-xl bg-[#F0F7FF] border border-[#7EC7FF]/60 text-left space-y-3">
-                    <p class="text-xs font-semibold text-[#00577E]">
-                        Bukti pembayaran telah dikirim dan sedang menunggu verifikasi admin. Anda dapat mengunggah ulang jika ingin memperbarui bukti transaksi.
-                    </p>
-                    @if(str_ends_with(strtolower($payment->proof_image), '.pdf'))
-                        <a href="{{ asset('storage/' . $payment->proof_image) }}" target="_blank" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#F0F7FF] border border-[#D6EAFF] text-xs text-[#001623] hover:bg-[#EBEBED]">
-                            Lihat Bukti Transaksi (PDF) ↗
-                        </a>
-                    @else
-                        <a href="{{ asset('storage/' . $payment->proof_image) }}" target="_blank" class="block max-w-xs">
-                            <img src="{{ asset('storage/' . $payment->proof_image) }}" alt="Bukti Pembayaran" class="rounded-xl border border-[#D6EAFF] max-h-48 object-contain">
-                        </a>
-                    @endif
-                </div>
-            @endif
-
-            <form method="POST" action="{{ route('student.orders.confirm', $order) }}" enctype="multipart/form-data" class="mt-6 space-y-4 text-left">
+            <form method="POST" action="{{ route('student.orders.confirm', $order) }}" enctype="multipart/form-data" class="mt-6 space-y-4 text-left" onsubmit="const btn = this.querySelector('button[type=submit]'); if (btn.disabled) return false; btn.disabled = true; btn.innerText = 'Mengirim...';">
                 @csrf
 
                 <div>

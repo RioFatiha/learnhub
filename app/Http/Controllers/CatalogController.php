@@ -88,7 +88,7 @@ class CatalogController extends Controller
 
             if (!$isEnrolled) {
                 $pendingOrder = Order::where('user_id', $user->id)
-                    ->where('status', 'pending')
+                    ->whereIn('status', ['pending', 'waiting_verification'])
                     ->whereHas('orderItems', function ($q) use ($course) {
                         $q->where('course_id', $course->id);
                     })

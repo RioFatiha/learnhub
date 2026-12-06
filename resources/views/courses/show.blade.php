@@ -225,14 +225,25 @@
                                 Lanjutkan Belajar
                             </a>
                         @elseif($pendingOrder)
-                            <div class="space-y-3">
-                                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs">
-                                    Pesanan Anda sedang menunggu pembayaran / verifikasi admin.
+                            @if($pendingOrder->status === 'waiting_verification')
+                                <div class="space-y-3">
+                                    <div class="p-3.5 rounded-xl bg-[#F0F7FF] border border-[#7EC7FF] text-[#00577E] text-xs font-semibold">
+                                        Pembayaran Anda sudah dikirim dan sedang menunggu verifikasi admin.
+                                    </div>
+                                    <button type="button" disabled class="w-full py-3 rounded-xl bg-[#EBEBED] text-[#53555B] text-sm font-semibold cursor-not-allowed">
+                                        Menunggu Verifikasi Admin
+                                    </button>
                                 </div>
-                                <a href="{{ route('student.orders.payment', $pendingOrder) }}" class="btn-primary w-full py-3 text-center flex items-center justify-center gap-2 text-sm font-semibold">
-                                    Instruksi Pembayaran
-                                </a>
-                            </div>
+                            @else
+                                <div class="space-y-3">
+                                    <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs">
+                                        Pesanan Anda belum dibayar. Silakan selesaikan pembayaran.
+                                    </div>
+                                    <a href="{{ route('student.orders.payment', $pendingOrder) }}" class="btn-primary w-full py-3 text-center flex items-center justify-center gap-2 text-sm font-semibold">
+                                        Instruksi Pembayaran
+                                    </a>
+                                </div>
+                            @endif
                         @else
                             @auth
                                 <a href="{{ route('student.checkout', $course) }}" class="btn-cta w-full py-3.5 text-center flex items-center justify-center gap-2 text-sm font-semibold">

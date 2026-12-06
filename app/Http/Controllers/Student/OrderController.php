@@ -34,6 +34,16 @@ class OrderController extends Controller
             abort(403);
         }
 
+        $order->load(['orderItems.course', 'payment']);
+        $course = $order->orderItems->first()?->course;
+
+        // Cegah pengiriman ulang / spam jika pembayaran sudah dikirim atau disetujui
+        if ($order->status !== 'pending') {
+            $target = $course ? route('courses.show', $course) : route('student.courses');
+            return redirect($target)
+                ->with('info', 'Pembayaran untuk pesanan ini sudah dikirim dan sedang diproses/diverifikasi admin.');
+        }
+
         $request->validate([
             'notes' => 'nullable|string|max:500',
             'proof_image' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
@@ -60,7 +70,9 @@ class OrderController extends Controller
 
         $order->update(['status' => 'waiting_verification']);
 
-        return redirect()->route('student.orders.payment', $order)
+        $redirectUrl = $course ? route('courses.show', $course) : route('student.courses');
+
+        return redirect($redirectUrl)
             ->with('success', 'Konfirmasi pembayaran berhasil dikirim! Admin akan memverifikasi dalam waktu maksimal 1x24 jam.');
     }
 
